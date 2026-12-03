@@ -1,13 +1,16 @@
 package com.example.airAlertBot.air_target_processing.chernihiv;
 
+import com.example.airAlertBot.air_target_processing.GeminiTargetExtractor;
 import com.example.airAlertBot.air_target_processing.TargetInfo;
 import com.example.airAlertBot.air_target_processing.TargetsProcessing;
 import com.example.airAlertBot.enums.ObjectType;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
+@Component
 public class SyspilneChernihivTargetsStrategy implements TargetsProcessing {
 
     private static final Pattern ALLOWED_PATTERN = Pattern.compile(
@@ -24,6 +27,12 @@ public class SyspilneChernihivTargetsStrategy implements TargetsProcessing {
             "монобанка",
             "реквізити"
     );
+
+    public final GeminiTargetExtractor extractor;
+
+    public SyspilneChernihivTargetsStrategy(GeminiTargetExtractor extractor) {
+        this.extractor = extractor;
+    }
 
     public boolean shouldProcess(String rawMessageText) {
         if (rawMessageText == null || rawMessageText.isBlank()) {
@@ -52,9 +61,10 @@ public class SyspilneChernihivTargetsStrategy implements TargetsProcessing {
             return List.of();
         }
 
-
-
-        return new ArrayList<>();
+        return extractor.extract(
+                rawMessageText,
+                "Канал Суспільне Чернігів. Якщо область не вказана, локації за замовчуванням стосуються Чернігівської області."
+        );
     }
 
 //    @Override
