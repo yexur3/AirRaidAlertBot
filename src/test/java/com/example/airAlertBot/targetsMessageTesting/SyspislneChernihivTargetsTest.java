@@ -45,4 +45,24 @@ public class SyspislneChernihivTargetsTest {
         assertEquals("Гончарівське", secondTarget.destination());
     }
 
+    @Test
+    @Disabled
+    void parseDrones() {
+        String message = "\uD83D\uDD3A Чернігівщина: реактивний БпЛА курсом на Ніжин з півночі.\n" +
+                "\n" +
+                "За інформацією Повітряних сил ЗСУ";
+
+        List<TargetInfo> targetInfos = strategy.execute(message);
+        targetInfos.forEach(System.out::println);
+
+        assertEquals(1, targetInfos.size());
+
+        TargetInfo targetInfo = targetInfos.get(0);
+        assertEquals(ObjectType.JET_DRONES, targetInfo.objectType());
+        assertNull(targetInfo.origin());
+        assertEquals("Чернігівська область", targetInfo.passingLocation());
+        assertEquals("Ніжин", targetInfo.destination());
+        assertEquals("з півночі", targetInfo.directionDetail());
+    }
+
 }
