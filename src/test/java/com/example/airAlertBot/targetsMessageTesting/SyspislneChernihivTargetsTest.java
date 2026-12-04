@@ -3,6 +3,7 @@ package com.example.airAlertBot.targetsMessageTesting;
 import com.example.airAlertBot.air_target_processing.GeminiTargetExtractor;
 import com.example.airAlertBot.air_target_processing.TargetInfo;
 import com.example.airAlertBot.air_target_processing.chernihiv.SyspilneChernihivTargetsStrategy;
+import com.example.airAlertBot.enums.ObjectType;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,10 +30,19 @@ public class SyspislneChernihivTargetsTest {
                 "За інформацією Повітряних сил ЗСУ.";
 
         List<TargetInfo> targets = strategy.execute(message);
+        targets.forEach(System.out::println);
 
-        assertFalse(targets.isEmpty());
+        assertEquals(2, targets.size());
 
-        
+        TargetInfo firstTarget = targets.get(0);
+        assertEquals(ObjectType.MISSILES, firstTarget.objectType());
+        assertEquals(null, firstTarget.origin());
+        assertEquals("Чернігівська область", firstTarget.passingLocation());
+        assertEquals("Славутич", firstTarget.destination());
+        assertEquals(null, firstTarget.directionDetail());
+
+        TargetInfo secondTarget = targets.get(1);
+        assertEquals("Гончарівське", secondTarget.destination());
     }
 
 }
