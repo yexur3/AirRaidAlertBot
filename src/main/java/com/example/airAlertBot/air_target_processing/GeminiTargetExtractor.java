@@ -20,7 +20,7 @@ public class GeminiTargetExtractor {
     private final String apiKey;
 
     private static final String GEMINI_URL =
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent";
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
     private static final Map<String, Object> RESPONSE_SCHEMA = Map.of(
             "type", "OBJECT",
@@ -112,7 +112,11 @@ public class GeminiTargetExtractor {
 
             return parsed.threats();
 
+        } catch (org.springframework.web.client.RestClientResponseException e) {
+            System.err.println("Gemini Api error (" + e.getStatusCode() + "): " + e.getResponseBodyAsString());
+            return List.of();
         } catch (Exception ex) {
+            ex.printStackTrace();
             return List.of();
         }
     }

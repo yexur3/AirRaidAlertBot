@@ -12,7 +12,10 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(classes = {GeminiTargetExtractor.class, SyspilneChernihivTargetsStrategy.class})
+@SpringBootTest(classes = {
+        GeminiTargetExtractor.class,
+        SyspilneChernihivTargetsStrategy.class
+})
 public class SyspislneChernihivTargetsTest {
 
     @Autowired
@@ -28,6 +31,8 @@ public class SyspislneChernihivTargetsTest {
         List<TargetInfo> targets = strategy.execute(message);
 
         assertFalse(targets.isEmpty());
+
+        
     }
 
 }
