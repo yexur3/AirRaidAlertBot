@@ -3,6 +3,7 @@ package com.example.airAlertBot.targetsMessageTesting;
 import com.example.airAlertBot.air_target_processing.GeminiTargetExtractor;
 import com.example.airAlertBot.air_target_processing.TargetInfo;
 import com.example.airAlertBot.air_target_processing.chernihiv.SyspilneChernihivTargetsStrategy;
+import com.example.airAlertBot.air_target_processing.shared.MessageProcessor;
 import com.example.airAlertBot.enums.ObjectType;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -15,7 +16,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(classes = {
         GeminiTargetExtractor.class,
-        SyspilneChernihivTargetsStrategy.class
+        SyspilneChernihivTargetsStrategy.class,
+        MessageProcessor.class
 })
 public class SyspislneChernihivTargetsTest {
 
