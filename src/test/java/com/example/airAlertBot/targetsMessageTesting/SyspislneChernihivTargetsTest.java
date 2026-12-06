@@ -104,4 +104,14 @@ public class SyspislneChernihivTargetsTest {
         assertEquals("західний напрямок", targetInfo.directionDetail());
     }
 
+    @Test
+    void badTest() {
+        String message = "⚡\uFE0F Унаслідок аварії на об'єкті електропостачання знеструмлено близько 285 тисяч абонентів у Корюківському, Новгород-Сіверському і Чернігівському районах.\n" +
+                "\n" +
+                " За інформацією АТ \"Чернігівобленерго\".";
+
+        List<TargetInfo> targetInfos = strategy.execute(message);
+
+        assertEquals(List.of(), targetInfos);
+    }
 }
