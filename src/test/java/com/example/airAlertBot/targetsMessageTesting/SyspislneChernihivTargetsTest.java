@@ -85,4 +85,23 @@ public class SyspislneChernihivTargetsTest {
         assertNull(targetInfo.directionDetail());
     }
 
+    @Test
+    void parseDrones3() {
+        String message = "\uD83D\uDD3BЧернігівщина: реактивні БпЛА вздовж кордону з Білоруссю у західному напрямку.\n" +
+                "\n" +
+                "За інформацією Повітряних сил ЗСУ.";
+
+        List<TargetInfo> targetInfos = strategy.execute(message);
+        targetInfos.forEach(System.out::println);
+
+        assertEquals(1, targetInfos.size());
+
+        TargetInfo targetInfo = targetInfos.get(0);
+        assertEquals(ObjectType.JET_DRONES, targetInfo.objectType());
+        assertNull(targetInfo.origin());
+        assertEquals("кордон Білорусі", targetInfo.passingLocation());
+        assertNull(targetInfo.destination());
+        assertEquals("західний напрямок", targetInfo.directionDetail());
+    }
+
 }
