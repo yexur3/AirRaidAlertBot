@@ -1,6 +1,5 @@
-package com.example.airAlertBot.air_target_processing.shared;
+package com.example.airAlertBot.air_target_processing;
 
-import com.example.airAlertBot.air_target_processing.GeminiTargetExtractor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
