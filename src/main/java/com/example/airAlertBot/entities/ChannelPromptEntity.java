@@ -1,11 +1,13 @@
 package com.example.airAlertBot.entities;
 
 import jakarta.persistence.*;
+import lombok.Data;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Data
 @Table(name = "channel_prompt_configs")
 public class ChannelPromptEntity {
 

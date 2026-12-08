@@ -22,16 +22,19 @@ public class DataSeeder implements CommandLineRunner {
     private final RegionRepository regionRepository;
     private final RaionRepository raionRepository;
     private final ChannelRegionRepository channelRegionRepository;
+    private final ChannelPromptRepository channelPromptRepository;
 
     public DataSeeder(CityRepository cityRepository, CityDistrictRepository cityDistrictRepository,
                       MonitoredChannelRepository monitoredChannelRepository, RegionRepository regionRepository,
-                      RaionRepository raionRepository, ChannelRegionRepository channelRegionRepository){
+                      RaionRepository raionRepository, ChannelRegionRepository channelRegionRepository,
+                      ChannelPromptRepository channelPromptRepository){
         this.cityRepository = cityRepository;
         this.cityDistrictRepository = cityDistrictRepository;
         this.monitoredChannelRepository = monitoredChannelRepository;
         this.regionRepository = regionRepository;
         this.raionRepository = raionRepository;
         this.channelRegionRepository = channelRegionRepository;
+        this.channelPromptRepository = channelPromptRepository;
     }
 
     @Override
@@ -217,6 +220,36 @@ public class DataSeeder implements CommandLineRunner {
             channelRegionChernihiv3.setChannelId(channelForChernihiv3.getId());
             channelRegionRepository.save(channelRegionChernihiv3);
 
+            MonitoredChannel channel = new MonitoredChannel();
+            channel.setTelegramChatId(-1001223955273L);
+            channel.setType(Type.OFFICIAL);
+            channel.setChannelsId(ChannelsId.POVITRYANI_SYLY_ZS_UKRAINE);
+            monitoredChannelRepository.save(channel);
+
         }
+
+        seedChannelConfig(-1001386548824L, "Суспільне Чернігів", "Офіційний регіональний канал Чернігівської області. Усі населені пункти без уточнення області належать до Чернігівської області. Підпис «За інформацією Повітряних сил ЗСУ» в кінці посту ігноруй.",
+                List.of("новини Чернігівщини", "головне за день"));
+
+        seedChannelConfig(-1001181169156L, "Реальний Київ", "Київський міський новинний та моніторинговий канал (Київ та Київська область). Населені пункти без уточнення області належать до Київської області. Повідомлення лише про звуки вибухів чи роботу ППО без вказівки на активну ціль позначай як isRelevant = false.",
+                List.of("ДТЕК", "графіки відключень", "затор", "ДТП", "метро"));
+
+        seedChannelConfig(-1001238700656L, "Love Chernihiv", "Локальний моніторинговий канал Чернігова та Чернігівської області. Сленг: «мопеди», «балалайки», «газонокосарки» -> UAV; «КР» -> MISSILES. Якщо вказано мікрорайон міста (Масани, Подусівка, Бобровиця, Шерстянка) — у destination пиши «Чернігів», а мікрорайон додавай у directionDetail.",
+                List.of("новини Чернігівщини", "головне за день"));
+
+        seedChannelConfig(-1001223955273L, "Повітряні Сили ЗС України / Air Force of the Armed Forces of Ukraine", "Офіційний загальноукраїнський канал Повітряних Сил. Повідомлення стосуються будь-якої області України — не прив'язуй цілі до одного регіону за замовчуванням. «Швидкісна ціль» класифікуй як MISSILES.",
+                List.of("пуски КАБ не підтверджено", "відбій загрози"));
+    }
+
+    public void seedChannelConfig(Long telegramChannelId, String channelName, String hint, List<String> extraBannedPhrases) {
+        ChannelPromptEntity entity = channelPromptRepository.findByTelegramChannelId(telegramChannelId)
+                .orElseGet(ChannelPromptEntity::new);
+
+        entity.setTelegramChannelId(telegramChannelId);
+        entity.setChannelName(channelName);
+        entity.setContextHint(hint);
+        entity.setExtraBannedPhrases(extraBannedPhrases);
+
+        channelPromptRepository.save(entity);
     }
 }
