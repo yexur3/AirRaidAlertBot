@@ -1,5 +1,7 @@
 package com.example.airAlertBot.channel_monitor;
 
+import com.example.airAlertBot.air_target_processing.LlmTargetStrategy;
+import com.example.airAlertBot.air_target_processing.TargetMessageFormater;
 import com.example.airAlertBot.entities.UserSettings;
 import com.example.airAlertBot.repositories.*;
 import it.tdlight.Init;
@@ -31,11 +33,15 @@ public class ChannelMonitorInitializer implements CommandLineRunner {
     private final RegionRepository regionRepository;
     private final AlertStatusRepository alertStatusRepository;
 
+    private final LlmTargetStrategy llmTargetStrategy;
+    private final TargetMessageFormater targetMessageFormater;
+
     public ChannelMonitorInitializer(MonitoredChannelRepository monitoredChannelRepository,
                                      TelegramClient telegramClient,
                                      UserSettingsRepository userSettingsRepository,
                                      CityRepository cityRepository, RaionRepository raionRepository,
-                                     RegionRepository regionRepository, AlertStatusRepository alertStatusRepository){
+                                     RegionRepository regionRepository, AlertStatusRepository alertStatusRepository,
+                                     LlmTargetStrategy llmTargetStrategy, TargetMessageFormater targetMessageFormater){
         this.monitoredChannelRepository = monitoredChannelRepository;
         this.telegramClient = telegramClient;
         this.userSettingsRepository = userSettingsRepository;
@@ -43,6 +49,11 @@ public class ChannelMonitorInitializer implements CommandLineRunner {
         this.raionRepository = raionRepository;
         this.regionRepository = regionRepository;
         this.alertStatusRepository = alertStatusRepository;
+
+        this.llmTargetStrategy = llmTargetStrategy;
+
+        // TODO: REPLACE THIS WITH CALL THIS METHOD FROM LLMTARGETSTRATEGY CLASS
+        this.targetMessageFormater = targetMessageFormater;
     }
 
     @Override
@@ -64,6 +75,6 @@ public class ChannelMonitorInitializer implements CommandLineRunner {
         var authenticationData = AuthenticationSupplier.consoleLogin();
 
         new ChannelMonitorApp(clientBuilder, authenticationData, monitoredChannelRepository, telegramClient, userSettingsRepository,
-                cityRepository, raionRepository, regionRepository, alertStatusRepository);
+                cityRepository, raionRepository, regionRepository, alertStatusRepository, llmTargetStrategy, targetMessageFormater);
     }
 }
