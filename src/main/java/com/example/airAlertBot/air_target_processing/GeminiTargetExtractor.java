@@ -1,5 +1,7 @@
 package com.example.airAlertBot.air_target_processing;
 
+import com.example.airAlertBot.air_target_processing.records.LlmTargetsResponse;
+import com.example.airAlertBot.air_target_processing.records.TargetInfo;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;

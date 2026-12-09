@@ -1,4 +1,4 @@
-package com.example.airAlertBot.air_target_processing;
+package com.example.airAlertBot.air_target_processing.records;
 
 import com.example.airAlertBot.entities.ChannelPromptEntity;
 

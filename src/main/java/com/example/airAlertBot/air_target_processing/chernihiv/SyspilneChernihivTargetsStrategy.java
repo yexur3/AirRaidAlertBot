@@ -1,7 +1,7 @@
 package com.example.airAlertBot.air_target_processing.chernihiv;
 
 import com.example.airAlertBot.air_target_processing.GeminiTargetExtractor;
-import com.example.airAlertBot.air_target_processing.TargetInfo;
+import com.example.airAlertBot.air_target_processing.records.TargetInfo;
 import com.example.airAlertBot.air_target_processing.TargetsProcessing;
 import com.example.airAlertBot.air_target_processing.MessageProcessor;
 import org.springframework.stereotype.Component;
