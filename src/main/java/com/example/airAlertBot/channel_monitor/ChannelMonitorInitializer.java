@@ -34,14 +34,13 @@ public class ChannelMonitorInitializer implements CommandLineRunner {
     private final AlertStatusRepository alertStatusRepository;
 
     private final LlmTargetStrategy llmTargetStrategy;
-    private final TargetMessageFormater targetMessageFormater;
 
     public ChannelMonitorInitializer(MonitoredChannelRepository monitoredChannelRepository,
                                      TelegramClient telegramClient,
                                      UserSettingsRepository userSettingsRepository,
                                      CityRepository cityRepository, RaionRepository raionRepository,
                                      RegionRepository regionRepository, AlertStatusRepository alertStatusRepository,
-                                     LlmTargetStrategy llmTargetStrategy, TargetMessageFormater targetMessageFormater){
+                                     LlmTargetStrategy llmTargetStrategy){
         this.monitoredChannelRepository = monitoredChannelRepository;
         this.telegramClient = telegramClient;
         this.userSettingsRepository = userSettingsRepository;
@@ -51,9 +50,6 @@ public class ChannelMonitorInitializer implements CommandLineRunner {
         this.alertStatusRepository = alertStatusRepository;
 
         this.llmTargetStrategy = llmTargetStrategy;
-
-        // TODO: REPLACE THIS WITH CALL THIS METHOD FROM LLMTARGETSTRATEGY CLASS
-        this.targetMessageFormater = targetMessageFormater;
     }
 
     @Override
@@ -75,6 +71,6 @@ public class ChannelMonitorInitializer implements CommandLineRunner {
         var authenticationData = AuthenticationSupplier.consoleLogin();
 
         new ChannelMonitorApp(clientBuilder, authenticationData, monitoredChannelRepository, telegramClient, userSettingsRepository,
-                cityRepository, raionRepository, regionRepository, alertStatusRepository, llmTargetStrategy, targetMessageFormater);
+                cityRepository, raionRepository, regionRepository, alertStatusRepository, llmTargetStrategy);
     }
 }

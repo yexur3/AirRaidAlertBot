@@ -36,7 +36,6 @@ public class ChannelMonitorApp implements AutoCloseable{
     private final RegionRepository regionRepository;
     private final AlertStatusRepository alertStatusRepository;
     private final LlmTargetStrategy llmTargetStrategy;
-    private final TargetMessageFormater targetMessageFormater;
 
     public ChannelMonitorApp(SimpleTelegramClientBuilder clientBuilder, ConsoleInteractiveAuthenticationData authenticationData,
                              MonitoredChannelRepository monitoredChannelRepository,
@@ -44,7 +43,7 @@ public class ChannelMonitorApp implements AutoCloseable{
                              UserSettingsRepository userSettingsRepository,
                              CityRepository cityRepository, RaionRepository raionRepository,
                              RegionRepository regionRepository, AlertStatusRepository alertStatusRepository,
-                             LlmTargetStrategy llmTargetStrategy, TargetMessageFormater targetMessageFormater){
+                             LlmTargetStrategy llmTargetStrategy){
         this.monitoredChannelRepository = monitoredChannelRepository;
         this.telegramClient = telegramClient;
         this.userSettingsRepository = userSettingsRepository;
@@ -53,9 +52,6 @@ public class ChannelMonitorApp implements AutoCloseable{
         this.regionRepository = regionRepository;
         this.alertStatusRepository = alertStatusRepository;
         this.llmTargetStrategy = llmTargetStrategy;
-
-        // TODO: REPLACE THIS WITH CALL THIS METHOD FROM LLMTARGETSTRATEGY CLASS
-        this.targetMessageFormater = targetMessageFormater;
 
         clientBuilder.addUpdateHandler(TdApi.UpdateAuthorizationState.class, this::onUpdateAuthorizationState);
         clientBuilder.addUpdateHandler(TdApi.UpdateNewMessage.class, this::onUpdateNewMessage);
@@ -88,34 +84,8 @@ public class ChannelMonitorApp implements AutoCloseable{
 
         List<AlertInfo> alertInfos = extractText(update.message.content, monitoredChannel.getChannelsId());
 
-        // ----------------------------------------------------------
-        // BLOCK FOR DEVELOPING
-        //TODO: REPLACE IN FUTURE FOR SOMETHING NORMAL
-
-        List<TargetInfo> targetInfos = llmTargetStrategy.execute(monitoredChannel.getTelegramChatId(), update.message.content.toString());
-        String textForTargets = targetMessageFormater.formate(targetInfos, monitoredChannel.getChannelsId().toString());
-
-        if (!targetInfos.isEmpty()) {
-            List<UserSettings> users = userSettingsRepository.findAll();
-
-            for(var user : users) {
-                SendMessage sendMessage = SendMessage.builder()
-                        .chatId(user.getChatId())
-                        .text(textForTargets)
-                        .parseMode("HTML")
-                        .build();
-
-                try {
-                    telegramClient.execute(sendMessage);
-                } catch (TelegramApiException ex){
-                    ex.printStackTrace();
-                }
-            }
-
-        }
-
-        // ----------------------------------------------------------
-
+        sendTargetMessages(monitoredChannel.getTelegramChatId(), update.message.content.toString());
+        
         if(alertInfos == null || alertInfos.isEmpty()) return;
 
         for(var alertInfo : alertInfos) {
@@ -220,6 +190,29 @@ public class ChannelMonitorApp implements AutoCloseable{
 
         MessageProcessingFromTelegramChannels strategy = MessageStrategyFactory.getChannelFromSends(channelsId);
         return strategy.execute(rawText);
+    }
+
+    public void sendTargetMessages(Long telegramChannelId, String rawMessageText) {
+        String textForTargets = llmTargetStrategy.execute(telegramChannelId, rawMessageText);
+
+        if (textForTargets != null) {
+            List<UserSettings> users = userSettingsRepository.findAll();
+
+            for(var user : users) {
+                SendMessage sendMessage = SendMessage.builder()
+                        .chatId(user.getChatId())
+                        .text(textForTargets)
+                        .parseMode("HTML")
+                        .build();
+
+                try {
+                    telegramClient.execute(sendMessage);
+                } catch (TelegramApiException ex){
+                    ex.printStackTrace();
+                }
+            }
+
+        }
     }
 
     private void openMonitoredChannels() {

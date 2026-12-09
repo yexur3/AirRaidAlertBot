@@ -28,10 +28,13 @@ public class LlmTargetStrategy {
 
     private final ChannelConfigService channelConfigService;
     private final GeminiTargetExtractor extractor;
+    private final TargetMessageFormater targetMessageFormater;
 
-    public LlmTargetStrategy(ChannelConfigService channelConfigService, GeminiTargetExtractor extractor) {
+    public LlmTargetStrategy(ChannelConfigService channelConfigService, GeminiTargetExtractor extractor,
+                             TargetMessageFormater targetMessageFormater) {
         this.channelConfigService = channelConfigService;
         this.extractor = extractor;
+        this.targetMessageFormater = targetMessageFormater;
     }
 
     public boolean shouldProcess(String rawMessageText, List<String> extraBannedWords) {
@@ -56,18 +59,20 @@ public class LlmTargetStrategy {
         return ALLOWED_PATTERN.matcher(normalized).find();
     }
 
-    public List<TargetInfo> execute(Long chatId, String rawMessageText) {
+    public String execute(Long chatId, String rawMessageText) {
         Optional<ChannelPromptConfig> config = channelConfigService.getByTelegramChannelId(chatId);
 
         if (config.isEmpty()) {
-            return List.of();
+            return null;
         }
 
         if (!shouldProcess(rawMessageText, config.get().extraBannedPhrases())){
-            return List.of();
+            return null;
         }
 
-        return extractor.extract(rawMessageText, config.get().contextHint());
+        List<TargetInfo> targetInfos =  extractor.extract(rawMessageText, config.get().contextHint());
+
+        return targetMessageFormater.formate(targetInfos, config.get().channelName());
     }
 
 }
