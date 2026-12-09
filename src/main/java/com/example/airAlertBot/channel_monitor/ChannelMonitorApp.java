@@ -82,10 +82,55 @@ public class ChannelMonitorApp implements AutoCloseable{
 
         MonitoredChannel monitoredChannel = monitoredChannelOpt.get();
 
-        List<AlertInfo> alertInfos = extractText(update.message.content, monitoredChannel.getChannelsId());
-
+        sendAlertMessages(monitoredChannel, update.message.content);
         sendTargetMessages(monitoredChannel.getTelegramChatId(), update.message.content.toString());
-        
+
+    }
+
+    private List<AlertInfo> extractText(TdApi.MessageContent content, ChannelsId channelsId){
+        String rawText;
+
+        if(content instanceof TdApi.MessageText messageText){
+            rawText = messageText.text.text;
+        } else if (content instanceof TdApi.MessagePhoto photo){
+            rawText = photo.caption.text;
+        } else if (content instanceof TdApi.MessageVideo video){
+            rawText = video.caption.text;
+        } else {
+            return List.of();
+        }
+
+        MessageProcessingFromTelegramChannels strategy = MessageStrategyFactory.getChannelFromSends(channelsId);
+        return strategy.execute(rawText);
+    }
+
+    // TODO: Sending only for exactly peoples
+    public void sendTargetMessages(Long telegramChannelId, String rawMessageText) {
+        String textForTargets = llmTargetStrategy.execute(telegramChannelId, rawMessageText);
+
+        if (textForTargets != null) {
+            List<UserSettings> users = userSettingsRepository.findAll();
+
+            for(var user : users) {
+                SendMessage sendMessage = SendMessage.builder()
+                        .chatId(user.getChatId())
+                        .text(textForTargets)
+                        .parseMode("HTML")
+                        .build();
+
+                try {
+                    telegramClient.execute(sendMessage);
+                } catch (TelegramApiException ex){
+                    ex.printStackTrace();
+                }
+            }
+
+        }
+    }
+
+    public void sendAlertMessages(MonitoredChannel monitoredChannel, TdApi.MessageContent rawMessageText) {
+        List<AlertInfo> alertInfos = extractText(rawMessageText, monitoredChannel.getChannelsId());
+
         if(alertInfos == null || alertInfos.isEmpty()) return;
 
         for(var alertInfo : alertInfos) {
@@ -171,47 +216,6 @@ public class ChannelMonitorApp implements AutoCloseable{
                 }
                 System.out.println("Received message from monitored chat (" + monitoredChannel.getType() + "): " + text);
             }
-        }
-
-    }
-
-    private List<AlertInfo> extractText(TdApi.MessageContent content, ChannelsId channelsId){
-        String rawText;
-
-        if(content instanceof TdApi.MessageText messageText){
-            rawText = messageText.text.text;
-        } else if (content instanceof TdApi.MessagePhoto photo){
-            rawText = photo.caption.text;
-        } else if (content instanceof TdApi.MessageVideo video){
-            rawText = video.caption.text;
-        } else {
-            return List.of();
-        }
-
-        MessageProcessingFromTelegramChannels strategy = MessageStrategyFactory.getChannelFromSends(channelsId);
-        return strategy.execute(rawText);
-    }
-
-    public void sendTargetMessages(Long telegramChannelId, String rawMessageText) {
-        String textForTargets = llmTargetStrategy.execute(telegramChannelId, rawMessageText);
-
-        if (textForTargets != null) {
-            List<UserSettings> users = userSettingsRepository.findAll();
-
-            for(var user : users) {
-                SendMessage sendMessage = SendMessage.builder()
-                        .chatId(user.getChatId())
-                        .text(textForTargets)
-                        .parseMode("HTML")
-                        .build();
-
-                try {
-                    telegramClient.execute(sendMessage);
-                } catch (TelegramApiException ex){
-                    ex.printStackTrace();
-                }
-            }
-
         }
     }
 
