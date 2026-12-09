@@ -4,6 +4,7 @@ import com.example.airAlertBot.entities.ChannelPromptEntity;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.Locale;
 
 public record ChannelPromptConfig(
         Long telegramChannelId,
@@ -15,7 +16,8 @@ public record ChannelPromptConfig(
     public ChannelPromptConfig {
         extraBannedPhrases = (extraBannedPhrases == null)
                 ? List.of()
-                : List.copyOf(extraBannedPhrases);
+                : extraBannedPhrases.stream()
+                .map(phrase -> phrase.toLowerCase(Locale.ROOT)).toList();
     }
 
     public static ChannelPromptConfig fromEntity(ChannelPromptEntity entity) {
