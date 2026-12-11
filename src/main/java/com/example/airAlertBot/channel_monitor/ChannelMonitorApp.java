@@ -104,28 +104,46 @@ public class ChannelMonitorApp implements AutoCloseable{
         return strategy.execute(rawText);
     }
 
-    // TODO: Sending only for exactly peoples
+    // TODO: Sending only for exactly peoples - started doing this
     public void sendTargetMessages(Long telegramChannelId, String rawMessageText) {
-        String textForTargets = llmTargetStrategy.execute(telegramChannelId, rawMessageText);
 
-        if (textForTargets != null) {
-            List<UserSettings> users = userSettingsRepository.findAll();
+        List<TargetInfo> targetInfos = llmTargetStrategy.execute(telegramChannelId, rawMessageText);
 
-            for(var user : users) {
-                SendMessage sendMessage = SendMessage.builder()
-                        .chatId(user.getChatId())
-                        .text(textForTargets)
-                        .parseMode("HTML")
-                        .build();
+        if (targetInfos == null || targetInfos.isEmpty()) return;
 
-                try {
-                    telegramClient.execute(sendMessage);
-                } catch (TelegramApiException ex){
-                    ex.printStackTrace();
-                }
+        for (var targetInfo : targetInfos) {
+            Optional<Raion> raionOpt = raionRepository.findByName(targetInfo.district());
+
+            if (raionOpt.isEmpty()) {
+                continue;
             }
 
+            String channelName = monitoredChannelRepository.findByTelegramChatId(telegramChannelId).get().getChannelsId().toString();
+
+            Raion raion = raionOpt.get();
+            String text = llmTargetStrategy.makeText(targetInfos, channelName);
         }
+
+//        String textForTargets = llmTargetStrategy.execute(telegramChannelId, rawMessageText);
+//
+//        if (textForTargets != null) {
+//            List<UserSettings> users = userSettingsRepository.findAll();
+//
+//            for(var user : users) {
+//                SendMessage sendMessage = SendMessage.builder()
+//                        .chatId(user.getChatId())
+//                        .text(textForTargets)
+//                        .parseMode("HTML")
+//                        .build();
+//
+//                try {
+//                    telegramClient.execute(sendMessage);
+//                } catch (TelegramApiException ex){
+//                    ex.printStackTrace();
+//                }
+//            }
+//
+//        }
     }
 
     public void sendAlertMessages(MonitoredChannel monitoredChannel, TdApi.MessageContent rawMessageText) {

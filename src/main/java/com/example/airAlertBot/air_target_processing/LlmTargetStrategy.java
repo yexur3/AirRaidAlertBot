@@ -59,7 +59,7 @@ public class LlmTargetStrategy {
         return ALLOWED_PATTERN.matcher(normalized).find();
     }
 
-    public String execute(Long chatId, String rawMessageText) {
+    public List<TargetInfo> execute(Long chatId, String rawMessageText) {
         Optional<ChannelPromptConfig> config = channelConfigService.getByTelegramChannelId(chatId);
 
         if (config.isEmpty()) {
@@ -70,9 +70,10 @@ public class LlmTargetStrategy {
             return null;
         }
 
-        List<TargetInfo> targetInfos =  extractor.extract(rawMessageText, config.get().contextHint());
-
-        return targetMessageFormater.formate(targetInfos, config.get().channelName());
+        return extractor.extract(rawMessageText, config.get().contextHint());
     }
 
+    public String makeText(List<TargetInfo> targetInfos, String channelName) {
+        return targetMessageFormater.formate(targetInfos, channelName);
+    }
 }
