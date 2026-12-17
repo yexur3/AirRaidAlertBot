@@ -10,4 +10,3 @@ import java.util.Optional;
 public interface ChannelPromptRepository extends JpaRepository<ChannelPromptEntity, Long> {
     Optional<ChannelPromptEntity> findByTelegramChannelId(Long telegramChannelId);
 }
-    
