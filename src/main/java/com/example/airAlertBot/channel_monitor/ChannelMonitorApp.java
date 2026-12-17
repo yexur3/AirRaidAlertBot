@@ -104,7 +104,7 @@ public class ChannelMonitorApp implements AutoCloseable{
         return strategy.execute(rawText);
     }
 
-    // TODO: Sending only for exactly peoples - started doing this
+    // TODO: Sending only for exactly peoples - started doing this -> NEED TESTS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     public void sendTargetMessages(Long telegramChannelId, String rawMessageText) {
 
         List<TargetInfo> targetInfos = llmTargetStrategy.execute(telegramChannelId, rawMessageText);
