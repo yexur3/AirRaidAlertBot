@@ -122,28 +122,25 @@ public class ChannelMonitorApp implements AutoCloseable{
 
             Raion raion = raionOpt.get();
             String text = llmTargetStrategy.makeText(targetInfos, channelName);
-        }
 
-//        String textForTargets = llmTargetStrategy.execute(telegramChannelId, rawMessageText);
-//
-//        if (textForTargets != null) {
-//            List<UserSettings> users = userSettingsRepository.findAll();
-//
-//            for(var user : users) {
-//                SendMessage sendMessage = SendMessage.builder()
-//                        .chatId(user.getChatId())
-//                        .text(textForTargets)
-//                        .parseMode("HTML")
-//                        .build();
-//
-//                try {
-//                    telegramClient.execute(sendMessage);
-//                } catch (TelegramApiException ex){
-//                    ex.printStackTrace();
-//                }
-//            }
-//
-//        }
+            List<UserSettings> users = userSettingsRepository.findByRaionId(raion.getId());
+
+            if (users.isEmpty()) continue;
+
+            for (var user : users) {
+                SendMessage sendMessage = SendMessage.builder()
+                        .chatId(user.getChatId())
+                        .text(text)
+                        .parseMode("HTML")
+                        .build();
+
+                try {
+                    telegramClient.execute(sendMessage);
+                } catch (TelegramApiException ex) {
+                    ex.printStackTrace();
+                }
+            }
+        }
     }
 
     public void sendAlertMessages(MonitoredChannel monitoredChannel, TdApi.MessageContent rawMessageText) {

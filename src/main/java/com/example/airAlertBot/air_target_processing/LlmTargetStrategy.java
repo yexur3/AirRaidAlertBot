@@ -76,5 +76,5 @@ public class LlmTargetStrategy {
     public String makeText(List<TargetInfo> targetInfos, String channelName) {
         return targetMessageFormater.formate(targetInfos, channelName);
     }
-    
+
 }
