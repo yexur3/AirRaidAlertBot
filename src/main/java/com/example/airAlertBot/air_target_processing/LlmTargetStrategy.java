@@ -60,7 +60,6 @@ public class LlmTargetStrategy {
     }
 
     //TODO: 1. розсилання повідомлень про тривогу в сусідніх областях
-    // 2. заборона надсилання повідомлень із неофіційних каналів якщо стоїть така заборона
     // 3. додавання більше областей і міст
 
     public List<TargetInfo> execute(Long chatId, String rawMessageText) {
