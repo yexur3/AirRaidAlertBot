@@ -11,6 +11,7 @@ import com.example.airAlertBot.air_alert_processing.AlertInfo;
 import com.example.airAlertBot.air_alert_processing.AlertMessageFormater;
 import com.example.airAlertBot.air_alert_processing.MessageProcessingFromTelegramChannels;
 import com.example.airAlertBot.air_alert_processing.MessageStrategyFactory;
+import com.example.airAlertBot.enums.Type;
 import com.example.airAlertBot.repositories.*;
 import it.tdlight.client.ConsoleInteractiveAuthenticationData;
 import it.tdlight.client.SimpleTelegramClient;
@@ -111,14 +112,16 @@ public class ChannelMonitorApp implements AutoCloseable{
 
         if (targetInfos == null || targetInfos.isEmpty()) return;
 
+        MonitoredChannel channel = monitoredChannelRepository.findByTelegramChatId(telegramChannelId).get();
+        Type channelType = channel.getType();
+        String channelName = channel.getChannelsId().toString();
+
         for (var targetInfo : targetInfos) {
             Optional<Raion> raionOpt = raionRepository.findByName(targetInfo.district());
 
             if (raionOpt.isEmpty()) {
                 continue;
             }
-
-            String channelName = monitoredChannelRepository.findByTelegramChatId(telegramChannelId).get().getChannelsId().toString();
 
             Raion raion = raionOpt.get();
             String text = llmTargetStrategy.makeText(targetInfos, channelName);
@@ -128,6 +131,10 @@ public class ChannelMonitorApp implements AutoCloseable{
             if (users.isEmpty()) continue;
 
             for (var user : users) {
+                if (channelType == Type.UNOFFICIAL && !user.isUnofficialEnabled()) {
+                    continue;
+                }
+
                 SendMessage sendMessage = SendMessage.builder()
                         .chatId(user.getChatId())
                         .text(text)
