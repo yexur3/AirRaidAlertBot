@@ -37,17 +37,24 @@ public class GeminiTargetExtractor {
                                                     "type", "STRING",
                                                     "enum", List.of(DRONES, JET_DRONES, MISSILES, BALLISTICS_MISSILES, BANDEROL, UNKNOWN)
                                             ),
+                                            "region", Map.of("type", "STRING", "nullable", true),
+                                            "district", Map.of("type", "STRING", "nullable", true),
+                                            "approachingDistricts", Map.of(
+                                                    "type", "ARRAY",
+                                                    "items", Map.of("type", "STRING")
+                                            ),
                                             "origin", Map.of("type", "STRING", "nullable", true),
                                             "passingLocation", Map.of("type", "STRING", "nullable", true),
                                             "destination", Map.of("type", "STRING", "nullable", true),
                                             "directionDetail", Map.of("type", "STRING", "nullable", true)
                                     ),
-                                    "required", List.of("objectType")
+                                    "required", List.of("objectType", "approachingDistricts")
                             )
                     )
             ),
             "required", List.of("isRelevant", "threats")
     );
+
 
     public GeminiTargetExtractor(@Value("${gemini.api.key}") String apiKey){
         this.restClient = RestClient.create();
@@ -61,7 +68,7 @@ public class GeminiTargetExtractor {
         Витягни з тексту всі активні повітряні цілі у вигляді масиву threats.
 
         Правила заповнення полів для кожної цілі:
-        - objectType: тип цілі (шахед/мопед/БПЛА -> UAV, реактивний БПЛА -> JET_DRONES, крилата ракета -> MISSILES, балістика -> BALLISTIC, КАБ -> KAB).
+        - objectType: тип цілі (шахед/мопед/БПЛА -> DRONES, реактивний БПЛА -> JET_DRONES, крилата ракета -> MISSILES, балістика -> BALLISTICS_MISSILES, КАБ -> KAB, бандероль -> BANDEROL).
         - region: область України у називному відмінку (наприклад: "Чернігівська область", "Сумська область", або "м. Київ"). Визначай із тексту посту або контексту каналу.
         - district: обласний район України у називному відмінку згідно з актуальним адміністративно-територіальним устроєм (наприклад: "Ніжинський район", "Броварський район", "Сумський район").
           * Якщо район вказано прямо ("у Броварському районі") — нормалізуй до називного відмінка ("Броварський район").
