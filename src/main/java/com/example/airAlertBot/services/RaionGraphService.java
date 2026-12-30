@@ -23,6 +23,12 @@ public class RaionGraphService {
         }
     }
 
+    public Set<String> getNeighbors(String raion) {
+        if (raion == null || raion.isBlank()) return Set.of();
+
+        return neighborsMap.getOrDefault(normalize(raion), Set.of());
+    }
+
     private String normalize(String value) {
         return value.trim().toLowerCase(Locale.ROOT);
     }
