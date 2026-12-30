@@ -59,7 +59,7 @@ public class LlmTargetStrategy {
         return ALLOWED_PATTERN.matcher(normalized).find();
     }
 
-    //TODO: 1. розсилання повідомлень про тривогу в сусідніх областях
+    //TODO: 1. розсилання повідомлень про тривогу в сусідніх областях -> почав це додавати, тепер треба підправити саме розсилання і створити новий форматер
     // 3. додавання більше областей і міст
 
     public List<TargetInfo> execute(Long chatId, String rawMessageText) {
